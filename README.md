@@ -3,7 +3,7 @@
 Encrypted Hermes snapshots are stored as assets in this private repository's
 GitHub Releases. The repository itself contains only backup/recovery code.
 
-The VPS runs a systemd timer every 30 minutes, at minute 00 and 30 of each
+The VPS runs a systemd timer every 15 minutes, at minute 00, 15, 30 and 45 of each
 hour (UTC). `Persistent=true` catches a missed run when the VPS returns.
 Successful uploads are downloaded again and checked with SHA-256. Concurrent
 backup runs are blocked. Failed commands fail the service; success metadata is
@@ -50,11 +50,18 @@ Run a backup now:
 systemctl start hermes-backup.service
 ```
 
-Snapshots are not automatically deleted. Review repository release storage
-periodically and keep at least one verified recovery point before removing old
-snapshots. There can be 48 full snapshots per day: at an example size of 7 MB
-each, that is roughly 336 MB/day or 10 GB per 30 days; actual size grows with
-Hermes data. This repository contains private account data even though release
+After a newly uploaded snapshot has been downloaded and its checksum verified,
+automatic retention keeps all snapshots under 24 hours old, the newest snapshot
+per UTC day from 24 hours to 30 days old, and the newest per UTC month from 30
+to 365 days old. Older snapshots are deleted. The current verified snapshot is
+always retained. Unrecognized releases, drafts and releases with unexpected
+assets or notes are never pruned. A failed upload or verification does not run
+retention. All release-list pages are inspected before deletions begin.
+
+There can be 96 full snapshots per day: at an example size of 7 MB each, that
+is roughly 672 MB/day uploaded, plus download traffic for verification. Retention
+limits stored snapshot counts; actual sizes grow with Hermes data. This
+repository contains private account data even though release
 assets are encrypted; keep its visibility PRIVATE.
 
 ## Open and restore in GitHub Codespaces

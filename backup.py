@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -20,6 +21,64 @@ DIRECTORIES = ("memories", "skills", "sessions", "cron", "plugins", "hooks", "st
                "profiles", "locales", "pairing", "platforms", "kanban")
 FILES = ("config.yaml", "SOUL.md", ".env", "auth.json", "channel_directory.json", "gateway_state.json")
 EXCLUDED = {".git", "node_modules", "__pycache__", ".venv", "cache", "logs"}
+RELEASE_NOTE = "Encrypted Hermes snapshot. Verify checksum before restoring."
+SNAPSHOT_ASSETS = {"snapshot.tar.gz.age", "snapshot.tar.gz.age.sha256"}
+
+
+def retention_plan(releases, current_tag, now):
+    """Prune only our completed release shapes, retaining the verified current backup."""
+    snapshots = []
+    for release in releases:
+        tag = release.get("tag_name", "")
+        if (release.get("draft") or release.get("prerelease")
+                or release.get("body", "").strip() != RELEASE_NOTE
+                or {asset.get("name") for asset in release.get("assets", [])} != SNAPSHOT_ASSETS
+                or not re.fullmatch(r"backup-\d{8}T\d{6}-\d{6}Z", tag)):
+            continue
+        try:
+            timestamp = dt.datetime.strptime(tag, "backup-%Y%m%dT%H%M%S-%fZ").replace(tzinfo=dt.timezone.utc)
+        except ValueError:
+            continue
+        snapshots.append((timestamp, tag))
+    if current_tag not in {tag for _, tag in snapshots}:
+        raise ValueError("Verified current backup missing from release inventory; no pruning")
+    keep = {current_tag}
+    days, months = set(), set()
+    for timestamp, tag in sorted(snapshots, reverse=True):
+        age = now - timestamp
+        if age < dt.timedelta(hours=24):
+            keep.add(tag)
+        elif age < dt.timedelta(days=30):
+            day = timestamp.date()
+            if day not in days:
+                keep.add(tag)
+                days.add(day)
+        elif age < dt.timedelta(days=365):
+            month = (timestamp.year, timestamp.month)
+            if month not in months:
+                keep.add(tag)
+                months.add(month)
+    return sorted(tag for _, tag in snapshots if tag not in keep)
+
+
+def prune_backups(repo, current_tag):
+    # gh --paginate emits one JSON array per page. Decode every page so retention
+    # cannot lose recovery points by reasoning over a truncated release inventory.
+    result = command("gh", "api", "--paginate", f"repos/{repo}/releases?per_page=100",
+                     capture_output=True, text=True)
+    remaining = result.stdout.strip()
+    releases = []
+    decoder = json.JSONDecoder()
+    while remaining:
+        page, end = decoder.raw_decode(remaining)
+        if not isinstance(page, list):
+            raise ValueError("Invalid release inventory; no pruning")
+        releases.extend(page)
+        remaining = remaining[end:].lstrip()
+    tags = retention_plan(releases, current_tag, dt.datetime.now(dt.timezone.utc))
+    for tag in tags:
+        command("gh", "release", "delete", tag, "--repo", repo, "--yes", "--cleanup-tag")
+    return len(tags)
 
 
 def command(*args, **kwargs):
@@ -136,7 +195,7 @@ def run_backup(config):
             digest = sha256(encrypted)
             (work / "snapshot.tar.gz.age.sha256").write_text(digest + "  snapshot.tar.gz.age\n")
             command("gh", "release", "create", tag, "--repo", config["repo"], "--target", "main",
-                    "--title", "Hermes backup " + tag[7:], "--notes", "Encrypted Hermes snapshot. Verify checksum before restoring.",
+                    "--title", "Hermes backup " + tag[7:], "--notes", RELEASE_NOTE,
                     "--latest=false", encrypted, work / "snapshot.tar.gz.age.sha256", capture_output=True)
             verify = work / "download"
             verify.mkdir()
@@ -151,6 +210,9 @@ def run_backup(config):
             temporary.write_text(json.dumps(status, indent=2) + "\n")
             os.replace(temporary, status_path)
             print(json.dumps(status))
+            # An upload/download/hash failure above never reaches retention.
+            pruned = prune_backups(config["repo"], tag)
+            print(f"Retention complete: {pruned} old snapshots removed")
 
 
 def restore(repo, tag, identity, target):

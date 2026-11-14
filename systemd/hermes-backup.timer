@@ -1,8 +1,8 @@
 [Unit]
-Description=Encrypted Hermes backup every 30 minutes
+Description=Encrypted Hermes backup every 15 minutes
 
 [Timer]
-OnCalendar=*-*-* *:00,30:00 UTC
+OnCalendar=*-*-* *:00,15,30,45:00 UTC
 AccuracySec=1s
 Persistent=true
 Unit=hermes-backup.service
