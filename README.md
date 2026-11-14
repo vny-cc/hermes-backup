@@ -94,3 +94,34 @@ Delete the temporary identity and decrypted staging files when finished.
 
 Restoring cron definitions also restores scheduled actions. Review them before
 starting Hermes on a second machine so scheduled jobs are not duplicated.
+
+## One-command recovery on a replacement VPS
+
+On a fresh Ubuntu/Debian root VPS, run:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/vny-cc/exsala-hermes-mod/50d5cb785a0a42c1d62bc456bb6f8710066ced4f/bootstrap-vps.sh)
+```
+
+This URL is pinned to the bootstrap commit and works without merging its PR.
+You still need GitHub account access and the offline recovery key. The command
+downloads public bootstrap code only; encrypted data stays in this private repo.
+
+The public `bootstrap-vps.sh` in `vny-cc/exsala-hermes-mod` installs Herdr and the
+minimal dependencies, obtains GitHub device login and clones this private repo.
+It then invokes `recover_vps.py` inside a Herdr pane. Provide the private age
+key via the hidden prompt; no key is embedded in the public script.
+
+The recovery script downloads the newest complete snapshot and validates it,
+installs the exact Hermes source commit recorded in the snapshot using the
+official installer, applies its tracked local patch, and restores the data.
+It installs Herdr's Hermes integration, starts the system gateway, enables
+15-minute backups and checks one backup run. The pane opens Hermes only after
+those checks pass. Reattach later with `hermes-herdr`.
+
+This entry point is for a fresh Ubuntu/Debian **root VPS with systemd**, not a
+Codespace. An existing Hermes configuration is never automatically overwritten.
+Do not run both the old and replacement gateway with the same restored cron
+jobs active. External project folders and old Herdr layouts are not included
+in the current backup scope. Full installation has been tested using stubbed
+installers; a separate clean-VPS end-to-end install has not yet been performed.

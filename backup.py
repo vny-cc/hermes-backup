@@ -61,7 +61,7 @@ def retention_plan(releases, current_tag, now):
     return sorted(tag for _, tag in snapshots if tag not in keep)
 
 
-def prune_backups(repo, current_tag):
+def list_releases(repo):
     # gh --paginate emits one JSON array per page. Decode every page so retention
     # cannot lose recovery points by reasoning over a truncated release inventory.
     result = command("gh", "api", "--paginate", f"repos/{repo}/releases?per_page=100",
@@ -75,6 +75,11 @@ def prune_backups(repo, current_tag):
             raise ValueError("Invalid release inventory; no pruning")
         releases.extend(page)
         remaining = remaining[end:].lstrip()
+    return releases
+
+
+def prune_backups(repo, current_tag):
+    releases = list_releases(repo)
     tags = retention_plan(releases, current_tag, dt.datetime.now(dt.timezone.utc))
     for tag in tags:
         command("gh", "release", "delete", tag, "--repo", repo, "--yes", "--cleanup-tag")
