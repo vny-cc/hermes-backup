@@ -3,8 +3,8 @@
 Encrypted Hermes snapshots are stored as assets in this private repository's
 GitHub Releases. The repository itself contains only backup/recovery code.
 
-The VPS runs a systemd timer every day at 03:00 UTC (with up to five minutes
-of random delay). `Persistent=true` catches a missed run when the VPS returns.
+The VPS runs a systemd timer every 30 minutes, at minute 00 and 30 of each
+hour (UTC). `Persistent=true` catches a missed run when the VPS returns.
 Successful uploads are downloaded again and checked with SHA-256. Concurrent
 backup runs are blocked. Failed commands fail the service; success metadata is
 written only after remote verification.
@@ -52,7 +52,9 @@ systemctl start hermes-backup.service
 
 Snapshots are not automatically deleted. Review repository release storage
 periodically and keep at least one verified recovery point before removing old
-snapshots. This repository contains private account data even though release
+snapshots. There can be 48 full snapshots per day: at an example size of 7 MB
+each, that is roughly 336 MB/day or 10 GB per 30 days; actual size grows with
+Hermes data. This repository contains private account data even though release
 assets are encrypted; keep its visibility PRIVATE.
 
 ## Open and restore in GitHub Codespaces
@@ -60,7 +62,7 @@ assets are encrypted; keep its visibility PRIVATE.
 Use **Code → Codespaces → Create codespace on main**. The dev container installs
 Python 3.12, GitHub CLI and age. Creating/running a Codespace uses your GitHub
 Codespaces allowance; this setup does not start one automatically. Codespaces
-stop when idle, so the daily production backup runs on the VPS instead.
+stop when idle, so the scheduled production backup runs on the VPS instead.
 
 Authenticate GitHub CLI if the Codespace token cannot read Releases in this
 repository. Copy your private age identity into the Codespace temporarily,

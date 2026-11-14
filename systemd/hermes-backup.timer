@@ -1,9 +1,9 @@
 [Unit]
-Description=Daily encrypted Hermes backup at 03:00 UTC
+Description=Encrypted Hermes backup every 30 minutes
 
 [Timer]
-OnCalendar=*-*-* 03:00:00 UTC
-RandomizedDelaySec=5min
+OnCalendar=*-*-* *:00,30:00 UTC
+AccuracySec=1s
 Persistent=true
 Unit=hermes-backup.service
 
