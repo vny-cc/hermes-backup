@@ -17,7 +17,7 @@ import tempfile
 from urllib.parse import quote
 
 DIRECTORIES = ("memories", "skills", "sessions", "cron", "plugins", "hooks", "state",
-               "tools", "profiles", "locales", "pairing", "platforms", "kanban")
+               "profiles", "locales", "pairing", "platforms", "kanban")
 FILES = ("config.yaml", "SOUL.md", ".env", "auth.json", "channel_directory.json", "gateway_state.json")
 EXCLUDED = {".git", "node_modules", "__pycache__", ".venv", "cache", "logs"}
 
@@ -72,9 +72,13 @@ def build_archive(home, work):
         raise ValueError("Hermes config.yaml not found; refusing an empty backup")
     selected = [home / n for n in FILES + DIRECTORIES]
     selected += list(home.glob("*.db"))
+    # This directory is also Hermes' downloaded Python/Chromium/tool store.
+    # Keep only user scripts at its top level, never reinstallable runtimes.
+    for pattern in ("*.py", "*.sh"):
+        selected += list((home / "tools").glob(pattern))
     for source in selected:
         if source.exists() or source.is_symlink():
-            copy_item(source, stage / "hermes" / source.name, skipped)
+            copy_item(source, stage / "hermes" / source.relative_to(home), skipped)
     source = home / "hermes-agent"
     if (source / ".git").exists():
         metadata = stage / "source"

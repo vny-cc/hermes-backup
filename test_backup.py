@@ -20,6 +20,9 @@ class BackupTests(unittest.TestCase):
             (home / ".env").write_text("API_KEY=example-test-only\n")
             (home / "memories").mkdir()
             (home / "memories" / "outside").symlink_to("/etc/passwd")
+            (home / "tools" / "python-runtime").mkdir(parents=True)
+            (home / "tools/python-runtime/binary").write_bytes(b"reinstallable")
+            (home / "tools/custom.py").write_text("print('custom')\n")
             with sqlite3.connect(home / "state.db") as database:
                 database.execute("PRAGMA journal_mode=WAL")
                 database.execute("CREATE TABLE example (value TEXT)")
@@ -35,6 +38,8 @@ class BackupTests(unittest.TestCase):
                                      "committed WAL row")
                 self.assertEqual((target / "hermes/.env").read_text(), "API_KEY=example-test-only\n")
                 self.assertFalse((target / "hermes/memories/outside").exists())
+                self.assertTrue((target / "hermes/tools/custom.py").exists())
+                self.assertFalse((target / "hermes/tools/python-runtime").exists())
                 self.assertFalse((target / "hermes/state.db-wal").exists())
 
     def test_missing_config_fails_instead_of_uploading_empty_backup(self):

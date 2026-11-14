@@ -15,7 +15,9 @@ written only after remote verification.
 - Memories, skills, sessions, cron definitions, plugins, hooks and state.
 - Root SQLite databases (including conversation/session, projects and Kanban
   databases), captured with SQLite's online backup API and integrity checked.
-- Profiles, locales, pairing/platform data and custom tools, when present.
+- Profiles, locales, pairing/platform data and top-level custom `.py`/`.sh`
+  scripts in `tools/`, when present. Downloaded Python/Chromium/tool runtimes
+  are excluded and can be reinstalled.
 - The installed Hermes source commit and tracked local source changes as a
   patch, preserving the compatibility fixes applied on this VPS.
 
