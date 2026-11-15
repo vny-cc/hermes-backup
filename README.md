@@ -1,5 +1,7 @@
 # Private Hermes backup and Codespaces recovery
 
+**Panduan bahasa Indonesia:** [Pemulihan VPS baru, satu perintah, Herdr, dan pengecekan backup](PANDUAN-PEMULIHAN.md).
+
 Encrypted Hermes snapshots are stored as assets in this private repository's
 GitHub Releases. The repository itself contains only backup/recovery code.
 
