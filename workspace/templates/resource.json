@@ -1,0 +1,15 @@
+{
+  "resource_id": "REPLACE_WITH_RESOURCE_ID",
+  "kind": "proxy_or_workspace_account_or_credential_or_other",
+  "source_label": "user_provided",
+  "received_at_utc": null,
+  "secret_ref": null,
+  "intended_use": "",
+  "activated_at_utc": null,
+  "expires_at_utc": null,
+  "validity_status": "unknown",
+  "promised_duration": null,
+  "last_verified_at_utc": null,
+  "verification_evidence_ref": null,
+  "pending_question": "Kapan mulai aktif dan berapa lama masa berlakunya?"
+}

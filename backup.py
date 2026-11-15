@@ -17,8 +17,10 @@ import tarfile
 import tempfile
 from urllib.parse import quote
 
+from project_workspace import sync_legacy
+
 DIRECTORIES = ("memories", "skills", "sessions", "cron", "plugins", "hooks", "state",
-               "profiles", "locales", "pairing", "platforms", "kanban")
+               "profiles", "locales", "pairing", "platforms", "kanban", "projects")
 FILES = ("config.yaml", "SOUL.md", ".env", "auth.json", "channel_directory.json", "gateway_state.json")
 EXCLUDED = {".git", "node_modules", "__pycache__", ".venv", "cache", "logs"}
 RELEASE_NOTE = "Encrypted Hermes snapshot. Verify checksum before restoring."
@@ -191,6 +193,8 @@ def run_backup(config):
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
     with (state / "backup.lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        for source in config.get("legacy_sources", []):
+            print(json.dumps(sync_legacy(Path(source), Path(config["hermes_home"]) / "projects")), flush=True)
         with tempfile.TemporaryDirectory(prefix="hermes-backup-", dir=state) as directory:
             work = Path(directory)
             archive, count = build_archive(Path(config["hermes_home"]), work)

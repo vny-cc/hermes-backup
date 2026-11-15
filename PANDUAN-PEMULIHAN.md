@@ -171,7 +171,11 @@ Untuk memeriksa isi snapshot tanpa menimpa Hermes, ikuti bagian
 Yang dipulihkan adalah data yang benar-benar terdapat dalam backup Hermes,
 termasuk database, cron, konfigurasi, skills dan patch source yang terlacak Git.
 Folder proyek di luar cakupan itu, contohnya `/root/farming`, file source yang
-belum terlacak Git, serta tata letak/pane Herdr lama **belum dicadangkan**.
+belum masuk pemilihan impor, serta tata letak/pane Herdr lama belum sepenuhnya
+dicadangkan. Sejak pusat proyek ditambahkan, file penting terpilih dari
+`/root/farming` disalin ke `projects/legacy-imports/farming/` dan ikut snapshot.
+Pemulihan mengembalikan arsip itu di folder pusat, bukan menciptakan ulang
+proses atau path kerja lama. Lihat [panduan pusat proyek](PANDUAN-PROYEK.md).
 Dependensi besar dipasang ulang, bukan diambil dari snapshot.
 
 Pengujian mencakup backup dan restore nyata ke staging, tes pemeriksaan file

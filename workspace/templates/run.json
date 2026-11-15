@@ -1,0 +1,27 @@
+{
+  "run_id": "REPLACE_WITH_UTC_RUN_ID",
+  "project": "REPLACE_WITH_PROJECT_SLUG",
+  "started_at_utc": null,
+  "finished_at_utc": null,
+  "harvested_at_utc": null,
+  "status": "unknown",
+  "summary": "",
+  "script_refs": [],
+  "dependency_refs": [],
+  "resource_refs": [],
+  "output_refs": [],
+  "verified_result_count": null,
+  "evidence_refs": [],
+  "delivery": {
+    "target": "9router",
+    "status": "not_requested",
+    "attempted_at_utc": null,
+    "verified_at_utc": null,
+    "expected_count": null,
+    "accepted_count": null,
+    "failed_count": null,
+    "reference_id": null,
+    "evidence_refs": []
+  },
+  "next_action": ""
+}

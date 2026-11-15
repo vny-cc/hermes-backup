@@ -2,6 +2,8 @@
 
 **Panduan bahasa Indonesia:** [Pemulihan VPS baru, satu perintah, Herdr, dan pengecekan backup](PANDUAN-PEMULIHAN.md).
 
+**Pusat proyek lintas sesi:** [Aturan script, hasil, dependensi, resource dan evaluasi](PANDUAN-PROYEK.md).
+
 Encrypted Hermes snapshots are stored as assets in this private repository's
 GitHub Releases. The repository itself contains only backup/recovery code.
 
@@ -15,6 +17,9 @@ written only after remote verification.
 
 - Hermes configuration, SOUL, `.env`, and Hermes provider authentication.
 - Memories, skills, sessions, cron definitions, plugins, hooks and state.
+- Central `projects/` journals, scripts, dependencies, outputs and private resource files.
+- Selected important files from `/root/farming`, mirrored non-destructively into
+  `projects/legacy-imports/farming/` before each backup on the current VPS.
 - Root SQLite databases (including conversation/session, projects and Kanban
   databases), captured with SQLite's online backup API and integrity checked.
 - Profiles, locales, pairing/platform data and top-level custom `.py`/`.sh`
@@ -27,7 +32,8 @@ Logs, caches, dependencies, symlinks and Git repositories are excluded. Ordinary
 files are copied during the run; each SQLite database is individually consistent,
 not a single atomic snapshot across all databases. Other project directories,
 untracked Hermes source files, browser profiles and VPS operating system files
-are not included.
+are not included beyond the selected legacy-file import documented in
+`PANDUAN-PROYEK.md`.
 
 ## Recovery key — keep an offline copy
 
@@ -124,6 +130,7 @@ those checks pass. Reattach later with `hermes-herdr`.
 This entry point is for a fresh Ubuntu/Debian **root VPS with systemd**, not a
 Codespace. An existing Hermes configuration is never automatically overwritten.
 Do not run both the old and replacement gateway with the same restored cron
-jobs active. External project folders and old Herdr layouts are not included
-in the current backup scope. Full installation has been tested using stubbed
+jobs active. Selected legacy project files are restored inside the central
+`projects/legacy-imports/` archive, not to their old external paths. Other external
+project folders and old Herdr layouts are not included. Full installation has been tested using stubbed
 installers; a separate clean-VPS end-to-end install has not yet been performed.
